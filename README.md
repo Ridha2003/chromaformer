@@ -59,7 +59,21 @@ The classifier reads only lightness, so a colorization mistake cannot change its
 
 Python · PyTorch · NumPy · OpenCV (Lab conversion, resizing) · Tkinter
 
-## About the code
+## Code
 
-This repository holds the project report, proposal and results. The source code (`src/`: data pipeline,
-model, training loop, inference, GUI) is documented with excerpts throughout the report.
+| file | contents |
+|---|---|
+| [`src/model.py`](src/model.py) | patch embedding, sinusoidal positions, multi-head self- and cross-attention, encoder/decoder blocks, colorization head, `TransformerColorizer` |
+| [`src/data.py`](src/data.py) | RGB ↔ Lab conversion and scaling, self-supervised dataset with horizontal flips, soft color-bin labels |
+| [`src/losses.py`](src/losses.py) | Huber regression loss, weighted color-bin cross-entropy, confidence loss |
+| [`src/train.py`](src/train.py) | AdamW training loop, 90/10 train/validation split, checkpointing |
+| [`src/infer.py`](src/infer.py) | full-resolution colorization, edge-aware seam smoothing, saturation boost |
+| [`src/config.py`](src/config.py) | the trained 128 px configuration and the larger 224 px one |
+
+```bash
+pip install -r requirements.txt
+python -m src.train --data data/sample_subset --epochs 100     # any folder of color photos
+python -m src.infer old_photo.jpg --out result.png --saturation 1.3
+```
+
+The model has 5,228,864 parameters (8,292,160 in color-bin mode, `ModelConfig(mode="classification")`).
